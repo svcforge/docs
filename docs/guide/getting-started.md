@@ -10,8 +10,8 @@ curl → Gateway(REST/JSON) → gRPC 服务(ExampleService.Ping) → 返回
 
 ## 前置条件
 
-- Go 1.23 及以上。
-- 仅当你要生成 protobuf 代码时，额外安装 [`buf`](https://buf.build/docs/installation)。
+- Go 1.25 及以上。
+- 安装 [`buf`](https://buf.build/docs/installation)。
 - 如果 `service-forge` 框架还没发布到代理，建议在仓库内运行 CLI（见下一步）。
 
 ## 1. 获取 CLI
@@ -36,6 +36,7 @@ CLI 提供四个命令：`new`（创建项目）、`add service`（添加服务�
 ```bash
 go run ./cmd/svcforge new demo
 cd demo
+buf generate
 go mod tidy
 ```
 
@@ -112,7 +113,13 @@ curl http://localhost:8080/api/v1/ping
 {"code":"OK","message":"ok","data":{"message":"pong"},"timestamp":1718000000}
 ```
 
-> 这条 `pong` 是 Gateway 代码里手写返回的，还没有经过 gRPC。下面我们实现真正的 gRPC 方法并接通它。
+`ping` 验证 Gateway 已启动。启动两个进程后，调用下面的接口验证 Gateway 到 gRPC 服务的转发，响应包含示例 Todo 数据。
+
+```bash
+curl --fail http://localhost:8080/api/v1/todos
+```
+
+下面的示例演示静态网关路由。若项目已使用共享 Consul，可以改用 [从 Protobuf 自动发布网关路由](/guide/dynamic-routes)。
 
 ## 5. 定义你的 RPC
 
@@ -143,7 +150,7 @@ message PingResponse {
 ## 6. 生成 protobuf 代码
 
 ```bash
-go run ../cmd/svcforge proto gen   # 在 demo 目录内；或安装后用 svcforge proto gen
+buf generate   # 在 demo 目录内；或安装后用 svcforge proto gen
 ```
 
 该命令在 `buf` 已安装时执行 `buf generate`，根据 `buf.gen.yaml` 把代码生成到 `api/gen/go/`：
@@ -238,7 +245,7 @@ gateway.MustRegisterProxyInvoker("/example.v1.ExampleService/Ping", gateway.NewU
 ))
 ```
 
-> Gateway 转发走静态生成的 Go 代码，不使用 gRPC 反射或运行时动态 descriptor，因此请求路径上没有反射开销。请求的 JSON body、query、path 参数会按字段名合并进 protobuf 请求。
+> 本节的静态路由使用编译时生成的 Go 代码。请求的 JSON body、query、path 参数会按字段名合并进 protobuf 请求。
 
 ## 9. 端到端验证
 

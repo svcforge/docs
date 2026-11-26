@@ -33,6 +33,7 @@ export default defineConfig({
         items: [
           { text: 'CLI 命令', link: '/guide/cli' },
           { text: '开发业务接口', link: '/guide/develop-business-api' },
+          { text: '自动发布网关路由', link: '/guide/dynamic-routes' },
           { text: '运行时组件', link: '/guide/runtime-components' },
           { text: '配置系统', link: '/guide/configuration' },
           { text: 'Gateway 插件', link: '/guide/gateway-plugins' },

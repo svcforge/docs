@@ -80,11 +80,14 @@ services/<service>/
 
 ## svcforge proto gen
 
-运行 `buf generate` 生成 protobuf 代码：
+使用开发版本的 CLI 时，该命令会先为标准 `api/proto` 布局补齐共享的 `policy.proto`，再运行 `buf generate`：
 
 ```bash
 svcforge proto gen
 ```
+
+新项目已包含共享 schema，重复生成会复用它。业务代码使用框架提供的
+Go 扩展类型。更多用法见 [自动发布网关路由](/guide/dynamic-routes)。
 
 生成结果会写入：
 

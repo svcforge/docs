@@ -61,5 +61,6 @@ Service Forge 适合正在从单体应用走向服务化，或者希望从第一
 
 1. 阅读 [快速开始](/guide/getting-started)，创建并运行第一个项目。
 2. 阅读 [架构说明](/guide/architecture)，理解 Gateway、gRPC Services、Ports 和 Adapters 的分工。
-3. 阅读 [运行时组件](/guide/runtime-components)，学习如何切换基础设施 provider。
-4. 阅读 [扩展组件](/guide/extension)，注册自己的 provider。
+3. 阅读 [自动发布网关路由](/guide/dynamic-routes)，从 protobuf 声明并发布公开 RPC。
+4. 阅读 [运行时组件](/guide/runtime-components)，学习如何切换基础设施 provider。
+5. 阅读 [扩展组件](/guide/extension)，注册自己的 provider。

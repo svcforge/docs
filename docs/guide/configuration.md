@@ -63,7 +63,11 @@ grpc:
   port: 9000
 ```
 
-## Gateway 路由配置
+## Gateway 自动发现
+
+业务服务与 Gateway 使用同一套 Consul 时，可以从 protobuf 自动发布路由。服务的 HTTP 映射及认证策略写在 `.proto` 中。部署需要配置 Consul 地址、可达的服务注册地址和相应的 JWT 环境变量。见 [自动发布网关路由](/guide/dynamic-routes)。
+
+## Gateway 静态路由配置
 
 `gateway.routes` 用来声明 REST/JSON 到 gRPC 的转发规则：
 
@@ -95,7 +99,7 @@ gateway.MustRegisterProxyInvoker("/example.v1.ExampleService/Ping", gateway.NewU
 ))
 ```
 
-Gateway 不访问后端 gRPC server reflection，也不在运行时解析动态 descriptor。后续可以由 CLI 根据生成的 protobuf Go 代码自动生成这段注册代码。
+以上注册方式使用编译时生成的 protobuf Go 类型。
 
 性能敏感路径推荐生成 `NewUnaryCodecProxy` 注册代码，由生成代码直接绑定 request 字段并写出 response JSON：
 

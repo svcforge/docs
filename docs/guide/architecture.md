@@ -27,7 +27,11 @@ Client -> REST/JSON Gateway -> gRPC Services -> Ports -> Adapters
 - 服务端可以专注业务能力，并通过 protobuf 明确契约。
 - 内部服务调用可以保持 gRPC，不需要每个服务重复维护 REST 层。
 
-## 配置驱动的 API 转发
+## API 转发与路由发现
+
+**Protobuf 自动发布**适合希望独立发布业务服务的项目。业务服务把 `google.api.http` 映射、认证选项和 protobuf 描述符写入 Consul。Gateway 监听目录变化，等对应版本实例健康后，原子替换路由快照。请求直接使用内存快照完成匹配和动态 protobuf 转码；后台刷新负责读取 Consul。配置步骤见 [自动发布网关路由](/guide/dynamic-routes)。
+
+### 静态路由
 
 Gateway 支持通过 `gateway.routes` 声明 REST/JSON 到 gRPC 的代理规则。框架会在启动时自动挂载 HTTP 路由，请求到达后通过 Gateway 二进制中注册的静态 invoker 调用生成后的 protobuf client。
 
@@ -44,7 +48,7 @@ gateway:
 
 请求 JSON body、query 参数和 path 参数会合并到 protobuf request 字段中，gRPC 响应会包装成 Service Forge 标准 JSON 响应。
 
-每个配置里的 `rpc` 都需要 Gateway 二进制注册对应的静态 invoker。这样运行时不需要 gRPC server reflection，也不需要动态 protobuf descriptor。配置只负责声明 HTTP 路由和后端，真正的 protobuf 绑定和 gRPC client 调用由生成后的 Go 代码完成。
+每个配置里的 `rpc` 都需要 Gateway 二进制注册对应的静态 invoker。静态路径使用编译进网关的类型化代码。配置只负责声明 HTTP 路由和后端，真正的 protobuf 绑定和 gRPC client 调用由生成后的 Go 代码完成。
 
 ## Ports 与 Adapters
 
