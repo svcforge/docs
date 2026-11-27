@@ -65,7 +65,7 @@ grpc:
 
 ## Gateway 自动发现
 
-业务服务与 Gateway 使用同一套 Consul 时，可以从 protobuf 自动发布路由。服务的 HTTP 映射及认证策略写在 `.proto` 中。部署需要配置 Consul 地址、可达的服务注册地址和相应的 JWT 环境变量。见 [自动发布网关路由](/guide/dynamic-routes)。
+业务服务与 Gateway 使用同一套 Consul 时，可以从 protobuf 自动发布路由。服务的 HTTP 映射及匿名例外写在 `.proto` 中。Gateway 只在配置了全局认证插件时默认要求凭据。部署时配置 Consul 地址、可达的服务注册地址和所用认证插件的密钥。见 [自动发布网关路由](/guide/dynamic-routes)。
 
 ## Gateway 静态路由配置
 

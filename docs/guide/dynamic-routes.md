@@ -19,7 +19,17 @@ modules:
     address: 127.0.0.1:8500
 ```
 
-如果服务绑定 `0.0.0.0` 且与 Gateway 分属不同容器或机器，用 `grpc.register_ip` 设置 Consul 和 Gateway 都能访问的地址。Compose 可以使用对应服务的 DNS 名称，例如 `identity-service`。Gateway 进程通过环境变量 `JWT_SECRET` 获取 JWT 验签密钥。
+如果服务绑定 `0.0.0.0` 且与 Gateway 分属不同容器或机器，用 `grpc.register_ip` 设置 Consul 和 Gateway 都能访问的地址。Compose 可以使用对应服务的 DNS 名称，例如 `identity-service`。若要默认保护这些路由，在 Gateway 的 `gateway.plugins` 中显式启用认证插件。以下示例使用全局 JWT，密钥来自网关进程的环境变量：
+
+```yaml
+gateway:
+  plugins:
+    - name: jwt
+      config:
+        secret: "${JWT_SECRET}"
+```
+
+也可启用全局 `api_key`。没有启用认证插件时，Gateway 默认允许匿名访问自动发布的路由。`enabled: false` 表示不启用该插件。
 
 使用 Protobuf 自动发布模式时，省略 Gateway 的 `dynamic_routes`，并省略业务服务的 `grpc.publish_routes` 和 `grpc.route_policy`。如果旧 Gateway 中已有相同方法和路径的静态路由，迁移时移除它，因为静态路由优先匹配。
 
@@ -57,9 +67,9 @@ message GetStatusResponse { string status = 1; }
 | 声明 | 行为 |
 | --- | --- |
 | `google.api.http` | 把 RPC 映射到公开的 HTTP 方法和路径。没有此注解的 RPC 只保留 gRPC 调用。 |
-| 默认认证 | HTTP 映射默认要求 `Authorization: Bearer <token>`。 |
-| `allow_anonymous` | 对单个 RPC 跳过 Gateway 的 JWT 验证。业务认证由服务负责，例如聊天 WebSocket 校验首帧。 |
-| `forward_account_id` | 对该 protobuf 服务的受保护 RPC，要求 JWT 含 `account_id`，并把已验证的值转发为 gRPC metadata `x-account-id`。 |
+| 默认认证 | 继承网关启用的全局认证。启用 JWT 后，请求需要 `Authorization: Bearer <token>`。 |
+| `allow_anonymous` | 对单个动态 RPC 跳过全局认证插件。访问日志、限流等其他插件仍执行，业务服务也可验证 WebSocket 首帧。 |
+| `forward_account_id` | 全局 JWT 启用时，要求该 protobuf 服务的受保护 RPC 携带 `account_id` 声明，并把已验证的值转发为 gRPC metadata `x-account-id`。 |
 
 Unary 路由支持字面路径和标量 `{field}` 参数。省略 `body` 时绑定查询参数，`body: "*"` 时绑定 JSON 请求体。路径参数绑定到对应字段。为双向流声明不带请求体的固定 GET 路径，可以通过 WebSocket 代理，支持 JSON 文本帧和 protobuf 二进制帧。服务端流式 SSE 仍可通过静态路由接入。
 
@@ -100,7 +110,7 @@ docker compose up -d --build --no-deps identity-service
 ## 4. 验证和排查
 
 - 先请求 Gateway 的 `/health`，再请求实际业务接口。`/health` 只代表 Gateway 进程可访问。
-- 默认受保护的接口应拒绝无有效 token 的请求。带上 token 后验证业务响应；启用 `forward_account_id` 时也验证后端收到了正确身份。
+- 启用全局 JWT 后，受保护的接口应拒绝无有效 token 的请求。带上 token 后验证业务响应；启用 `forward_account_id` 时也验证后端收到了正确身份。
 - 若业务接口返回 `404`，检查 RPC 是否已注解并注册、服务是否重新构建、Consul 是否有对应清单、实例是否已经健康，以及路径和 HTTP 方法是否一致。
 - 若新版本一直未生效，查看 Gateway 的 `dynamic route refresh failed` 日志。无效清单和跨服务路径冲突会保留上一份有效路由快照。
 - 共用 Consul 时使用 ACL 限制写入权限。服务只能写自己的注册信息和 `svcforge/routes/v1/<服务名>` 清单，Gateway 需要读取清单和健康实例。可信的服务发布者可以声明对外路由和匿名例外。
