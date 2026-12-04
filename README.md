@@ -1,6 +1,6 @@
 # Service Forge Docs
 
-这是 `service-forge` 的独立文档站项目，使用 VitePress 构建。
+这是 `service-forge` 框架与 `svcforge-gateway` 网关的文档站，使用 VitePress 构建。
 
 ## 本地开发
 
@@ -26,6 +26,7 @@ docs/.vitepress/dist
 ```text
 docs/
 ├── index.md
+├── gateway/                 # 独立的网关导航和使用文档
 ├── guide/
 │   ├── getting-started.md
 │   ├── architecture.md

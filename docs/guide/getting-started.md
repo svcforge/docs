@@ -12,14 +12,13 @@ curl → Gateway(REST/JSON) → gRPC 服务(ExampleService.Ping) → 返回
 
 - Go 1.25 及以上。
 - 安装 [`buf`](https://buf.build/docs/installation)。
-- 如果 `service-forge` 框架还没发布到代理，建议在仓库内运行 CLI（见下一步）。
 
 ## 1. 获取 CLI
 
-框架已发布时，直接安装：
+安装已发布的预览版 CLI：
 
 ```bash
-go install github.com/svcforge/service-forge/cmd/svcforge@latest
+go install github.com/svcforge/service-forge/cmd/svcforge@v0.1.0-preview.4
 svcforge --help
 ```
 
@@ -34,9 +33,11 @@ CLI 提供四个命令：`new`（创建项目）、`add service`（添加服务�
 ## 2. 生成项目
 
 ```bash
-go run ./cmd/svcforge new demo
+svcforge new demo
 cd demo
 buf generate
+go mod edit -require=github.com/svcforge/service-forge@v0.1.0-preview.4
+go mod edit -require=github.com/svcforge/svcforge-gateway@v0.0.0-20261204063012-2bea7bcff490
 go mod tidy
 ```
 
@@ -49,7 +50,7 @@ go mod tidy
 | `--mq` | 消息队列适配器（如 `rabbitmq`） | `memory` |
 | `--registry` | 服务注册适配器（如 `consul`） | `memory` |
 | `--tracing` | 链路追踪适配器（如 `otel`） | `noop` |
-| `--replace` | 本地框架路径，框架未发布时使用 | 自动探测 |
+| `--replace` | 本地框架路径，联调框架源码时使用 | 自动探测 |
 
 在 `service-forge` 仓库内创建时，生成的 `go.mod` 会自动加上指向本地框架的 `replace`：
 
@@ -57,7 +58,7 @@ go mod tidy
 replace github.com/svcforge/service-forge => ..
 ```
 
-在其他目录创建且框架未发布时，需显式传入框架路径：
+如果需要在其他目录联调本地框架源码，可以显式传入框架路径：
 
 ```bash
 svcforge new demo --replace /path/to/service-forge
@@ -119,7 +120,7 @@ curl http://localhost:8080/api/v1/ping
 curl --fail http://localhost:8080/api/v1/todos
 ```
 
-下面的示例演示静态网关路由。若项目已使用共享 Consul，可以改用 [从 Protobuf 自动发布网关路由](/guide/dynamic-routes)。
+下面的示例演示静态网关路由。若项目已使用共享 Consul，可以改用 [从 Protobuf 自动发布网关路由](/gateway/dynamic-routes)。
 
 ## 5. 定义你的 RPC
 
@@ -291,6 +292,7 @@ svcforge doctor
 ## 下一步
 
 - [CLI 命令](/guide/cli)：`new`、`add service`、`proto gen`、`doctor` 的完整说明。
-- [配置系统](/guide/configuration)：配置加载顺序、路由弹性治理（重试/熔断/负载均衡）、WebSocket 与 SSE 流式路由。
+- [配置系统](/guide/configuration)：配置加载顺序和运行时模块。
+- [网关文档](/gateway/)：HTTP、gRPC、SSE、WebSocket 与动态路由。
 - [运行时组件](/guide/runtime-components)：把 `memory` / `noop` 换成 Redis、PostgreSQL、RabbitMQ、Consul、OpenTelemetry。
-- [Gateway 插件](/guide/gateway-plugins)：recovery、access_log、cors、rate_limit、api_key、jwt、metrics。
+- [Gateway 插件](/gateway/plugins)：recovery、access_log、cors、rate_limit、api_key、jwt、metrics。

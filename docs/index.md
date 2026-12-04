@@ -1,66 +1,75 @@
 ---
 layout: home
+homeBanner: true
+homeFooter: true
+footer: false
+title: Service Forge 开发文档
+description: 用 Service Forge 开发 Go gRPC 服务，或单独部署 svcforge-gateway 接入 HTTP、SSE 和 WebSocket 流量。
 
-hero:
-  text: Go 微服务框架与脚手架工具
-  tagline: 用 Core、Ports、Adapters 与 Runtime Modules 组织微服务项目，把业务代码和基础设施选择解耦。
-  image:
-    src: /logo-full.png
-    alt: Service Forge
-  actions:
-    - theme: brand
-      text: 快速开始
-      link: /guide/getting-started
-    - theme: alt
-      text: 查看架构
-      link: /guide/architecture
-
-features:
-  - title: gRPC 优先
-    details: 业务服务只暴露 gRPC，REST/JSON 入口集中在 Gateway 层。
-  - title: 端口与适配器
-    details: 业务逻辑依赖 ports 接口，Redis、Postgres、RabbitMQ、Consul、OTel 等实现可替换。
-  - title: 配置驱动运行时
-    details: Runtime components 通过配置选择 provider，并在应用启动时装配成模块。
 ---
 
-<div class="hero-architecture">
-  <div class="hero-architecture__row">
-    <div class="hero-architecture__node">Client</div>
-    <div class="hero-architecture__arrow">→</div>
-    <div class="hero-architecture__node">REST/JSON Gateway</div>
-  </div>
-  <div class="hero-architecture__row">
-    <div class="hero-architecture__node">gRPC Services</div>
-    <div class="hero-architecture__arrow">→</div>
-    <div class="hero-architecture__node">Ports</div>
-  </div>
-  <div class="hero-architecture__node hero-architecture__wide">Adapters + Runtime Modules</div>
+<script setup>
+import HomeArchitecture from './.vitepress/theme/HomeArchitecture.vue'
+</script>
+
+<div class="vp-doc site-home">
+
+  <section class="site-home__section" aria-labelledby="快速上手">
+    <header class="site-home__heading">
+      <p class="site-home__index" aria-hidden="true">01 / GET STARTED</p>
+      <h2 id="快速上手">快速上手</h2>
+      <p>开发新服务，或先用现有上游试跑网关。两条路线可以分别跑通。</p>
+    </header>
+    <div class="site-home__tracks">
+      <article class="site-home__track site-home__track--framework">
+        <p class="site-home__eyebrow">service-forge</p>
+        <h3>创建第一个 Go 服务</h3>
+        <p>用 CLI 生成项目，再实现一个 protobuf 接口。本地先用内存组件跑通，不必先搭数据库。</p>
+        <div class="site-home__command">
+          <span>Go + Buf</span>
+          <code>svcforge new demo</code>
+        </div>
+        <div class="site-home__track-links">
+          <a class="site-home__primary-link" href="/guide/getting-started">跟着教程创建服务 <span aria-hidden="true">→</span></a>
+          <a href="/guide/develop-business-api">编写 gRPC 接口</a>
+        </div>
+      </article>
+      <article class="site-home__track site-home__track--gateway">
+        <p class="site-home__eyebrow">svcforge-gateway</p>
+        <h3>用 Compose 跑起网关</h3>
+        <p>启动网关、Consul 和模拟上游，本地验证 HTTP 转发、SSE 首帧和动态 gRPC 路由。</p>
+        <div class="site-home__command">
+          <span>Docker Compose</span>
+          <code>docker compose up -d --build</code>
+        </div>
+        <div class="site-home__track-links">
+          <a class="site-home__primary-link" href="/gateway/quick-start">运行网关示例 <span aria-hidden="true">→</span></a>
+          <a href="/gateway/">查看网关文档</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="site-home__section" aria-labelledby="架构设计">
+    <header class="site-home__heading">
+      <p class="site-home__index" aria-hidden="true">02 / ARCHITECTURE</p>
+      <h2 id="架构设计" tabindex="-1">架构设计</h2>
+    </header>
+    <HomeArchitecture />
+  </section>
+
+  <section class="site-home__section" aria-labelledby="文档与参考">
+    <header class="site-home__heading">
+      <p class="site-home__index" aria-hidden="true">03 / REFERENCE</p>
+      <h2 id="文档与参考">文档与参考</h2>
+      <p>跑通示例后，按任务查配置、部署细节和测试结果。</p>
+    </header>
+    <ul class="site-home__resources">
+      <li><a href="/guide/configuration"><strong>框架配置</strong><span>查 YAML 字段与配置加载方式</span></a></li>
+      <li><a href="/gateway/plugins"><strong>网关插件与鉴权</strong><span>配置鉴权、限流与可观测性</span></a></li>
+      <li><a href="/guide/architecture"><strong>分层与生命周期</strong><span>了解模块装配、健康检查和优雅关闭</span></a></li>
+      <li><a href="/gateway/benchmarks"><strong>基准测试</strong><span>查看测试环境、吞吐量与 P99 延迟</span></a></li>
+    </ul>
+  </section>
+
 </div>
-
-## 适合什么项目
-
-Service Forge 适合正在从单体应用走向服务化，或者希望从第一天就保持清晰边界的 Go 项目。它不强迫业务代码直接绑定某个数据库、缓存、消息队列或注册中心，而是把基础设施能力抽象为端口，再由运行时配置选择适配器。
-
-<div class="doc-grid">
-  <div class="doc-tile">
-    <strong>新项目脚手架</strong>
-    <p>用 `svcforge new` 创建带 Gateway、示例服务、配置和 buf 文件的基础项目。</p>
-  </div>
-  <div class="doc-tile">
-    <strong>服务增量生成</strong>
-    <p>用 `svcforge add service` 添加 gRPC-only 服务骨架，保持统一目录约定。</p>
-  </div>
-  <div class="doc-tile">
-    <strong>运行时替换</strong>
-    <p>本地可用 memory/noop，生产可切换到 Redis、Postgres、RabbitMQ、Consul、OTel。</p>
-  </div>
-</div>
-
-## 推荐阅读顺序
-
-1. 阅读 [快速开始](/guide/getting-started)，创建并运行第一个项目。
-2. 阅读 [架构说明](/guide/architecture)，理解 Gateway、gRPC Services、Ports 和 Adapters 的分工。
-3. 阅读 [自动发布网关路由](/guide/dynamic-routes)，从 protobuf 声明并发布公开 RPC。
-4. 阅读 [运行时组件](/guide/runtime-components)，学习如何切换基础设施 provider。
-5. 阅读 [扩展组件](/guide/extension)，注册自己的 provider。

@@ -87,7 +87,7 @@ svcforge proto gen
 ```
 
 新项目已包含共享 schema，重复生成会复用它。业务代码使用框架提供的
-Go 扩展类型。更多用法见 [自动发布网关路由](/guide/dynamic-routes)。
+Go 扩展类型。更多用法见 [自动发布网关路由](/gateway/dynamic-routes)。
 
 生成结果会写入：
 

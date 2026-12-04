@@ -1,10 +1,20 @@
 # 架构说明
 
-Service Forge 的默认架构是：
+## 架构总览
 
-```text
-Client -> REST/JSON Gateway -> gRPC Services -> Ports -> Adapters
-```
+Service Forge 和 svcforge-gateway 可以独立部署，也可以组合使用。先看[首页架构设计](/#架构设计)，再按下面三条链路了解内部职责。
+
+### ① 请求转发
+
+网关把 **HTTP 反向代理**和 **gRPC 转码**分成两条路径。HTTP 上游的响应头决定普通响应还是 SSE；gRPC 则依据代理类型映射到 JSON、SSE 或 WebSocket。静态路由优先于动态路由。插件只有配置后才启用，健康检查与插件自挂端点有各自的入口，不代表业务路由已就绪。
+
+### ② 路由发布和刷新
+
+业务服务启动时把路由清单发布到 Consul KV，并注册带清单版本的实例。网关后台轮询清单和健康实例，校验后原子替换内存路由快照；请求直接读取快照，不为每次请求查询 Consul。无效或冲突的更新不会覆盖上一份有效快照。这一路径支持 gRPC unary 和双向流 WebSocket；gRPC 服务端流 SSE 仍走静态路由。
+
+### ③ 模块装配与业务依赖
+
+`core/config` 加载配置，进程入口根据配置创建模块，`core/app` 管理模块的启动、健康检查和关闭。业务依赖的是 `ports/*` 定义的接口；具体的存储、缓存、消息总线、注册中心和追踪由适配器提供。具体装配在进程启动时完成，与请求转发和动态路由刷新不同。
 
 ## 分层职责
 
@@ -19,7 +29,7 @@ Client -> REST/JSON Gateway -> gRPC Services -> Ports -> Adapters
 
 ## 为什么 Gateway 和服务分离
 
-业务服务只暴露 gRPC，REST/JSON 路由集中在 Gateway，这样可以让外部 API 形态和内部服务协议分开演进。
+业务服务只暴露 gRPC，REST/JSON 路由集中在 Gateway，这样可以让外部 API 形态和内部服务协议分开演进。Gateway 的实现在独立的 [svcforge-gateway 项目](/gateway/)；框架不依赖网关实现。
 
 这种边界带来几个直接好处：
 
@@ -29,7 +39,7 @@ Client -> REST/JSON Gateway -> gRPC Services -> Ports -> Adapters
 
 ## API 转发与路由发现
 
-**Protobuf 自动发布**适合希望独立发布业务服务的项目。业务服务把 `google.api.http` 映射、认证选项和 protobuf 描述符写入 Consul。Gateway 监听目录变化，等对应版本实例健康后，原子替换路由快照。请求直接使用内存快照完成匹配和动态 protobuf 转码；后台刷新负责读取 Consul。配置步骤见 [自动发布网关路由](/guide/dynamic-routes)。
+**Protobuf 自动发布**适合希望独立发布业务服务的项目。业务服务把 `google.api.http` 映射、认证选项和 protobuf 描述符写入 Consul。Gateway 监听目录变化，等对应版本实例健康后，原子替换路由快照。请求直接使用内存快照完成匹配和动态 protobuf 转码；后台刷新负责读取 Consul。配置步骤见 [自动发布网关路由](/gateway/dynamic-routes)。
 
 ### 静态路由
 

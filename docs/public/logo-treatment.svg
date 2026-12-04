@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- Suppress the faint, nearly transparent matte in the PNG on dark backgrounds. -->
+  <filter id="remove-matte" color-interpolation-filters="sRGB">
+    <feComponentTransfer>
+      <feFuncA type="linear" slope="1.35" intercept="-0.35"/>
+    </feComponentTransfer>
+  </filter>
+</svg>

@@ -2,7 +2,7 @@
 
 本页用 `order-service` 演示从零开发一个正式业务接口：定义 protobuf、生成代码、实现 gRPC 服务、配置 Gateway HTTP 路由，并完成调用验证。
 
-> 本页演示手工注册静态路由。想在新增 RPC 后只部署业务服务，可使用 [从 Protobuf 自动发布网关路由](/guide/dynamic-routes)。
+> 本页演示手工注册静态路由。想在新增 RPC 后只部署业务服务，可使用 [从 Protobuf 自动发布网关路由](/gateway/dynamic-routes)。
 
 ## 前置条件
 
